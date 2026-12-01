@@ -15,7 +15,7 @@ for a sponsor of the French market. Read this file before any change.
 | Axis 2 / owner | Trust and verification (`axis/trust`) / TBD |
 | Axis 3 / owner | Productivity by task (`axis/productivity`) / TBD |
 | Axis 4 / owner | Employers and governance (`axis/organisations`) / TBD |
-| Axis 5 / owner | Skills and reluctance (`axis/skills`) / taodous |
+| Axis 5 / owner | Skills and reluctance (`axis/skills`) / Tao DOUS |
 | Compare with 2025 | No |
 
 Every analysis choice serves the sponsor and the theme above. Ask before adding a view that does not.
