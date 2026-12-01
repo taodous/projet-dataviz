@@ -27,7 +27,7 @@ df_all = ui.get_survey()
 filters = ui.sidebar_filters(df_all)
 df_filtered = pop.apply_filters(df_all, filters)
 
-ui.axis_header("Axis 1: Adoption and usage", owner="taodous",
+ui.axis_header("Axis 1: Adoption and usage", owner="Abderrahmane",
                question="Who uses AI at work, which tools, and how often?")
 
 # Ordered (sequential) blues for ordered groups and ordered answers. Zones keep their own colours.
