@@ -23,7 +23,16 @@ so both the app and the tests import it with `from so_ai import ...`.
 | Generic aggregations | `src/so_ai/analysis.py` | `split_multiselect()`, `answer_shares()`, `answer_shares_by_group()`, `share_of()` |
 | Main dashboard (message for Numeum) | `src/so_ai/dashboard.py`, `app/Home.py` | `INDICATORS`, `indicators_by_zone()`, `gap()`, `avoid_reasons_by_zone()` |
 | Shared filters, captions, chart style | `app/components.py` | `get_survey()`, `sidebar_filters()`, `population_caption()`, `small_group_warning()`, `style()`, `dot_plot()`, `grouped_bars()`, `axis_header()` |
+| Axis 2: trust and verification (owner: Ilan) | `src/so_ai/axes/trust.py`, `app/pages/2_Trust_and_verification.py` | `trust_by_zone()`, `verification_by_zone()`, `complexity_by_zone()`, `mistakes_by_zone()`, `source_attribution_by_zone()`, `information_control_by_zone()` |
 | Axis 1 to 5 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
+
+The trust and verification page filters by the shared population controls, selected
+zones and AI use at work. Its six views use `AITrust`, `AIWorkNext`, `AIComplex`,
+`Disruption`, `KnowledgeSourceAI` and `KnowAgentTrust`; all aggregations are in
+`src/so_ai/axes/trust.py`. Multi-select actions and mistakes are split into distinct
+answers, with shares based on respondents answering each question (not shares of
+all selections). The page uses the shared grouped-bar style, computed population
+captions and small-group warnings.
 
 ## Data flow
 
