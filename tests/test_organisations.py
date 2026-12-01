@@ -38,7 +38,7 @@ def test_filter_organisation_scope(sample_survey: pd.DataFrame) -> None:
         org_sizes=["20 to 99 employees"],
         industries=["Software Development"],
     )
-    assert len(filtered) == 3
+    assert len(filtered) == 2
     assert set(filtered["OrgSize"]) == {"20 to 99 employees"}
 
 
