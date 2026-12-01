@@ -59,7 +59,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the features, the data fl
 | 2. Trust and verification | How far do respondents trust AI output, and how do they check it? | TBD | `axis/trust` |
 | 3. Productivity by task | For which development tasks does AI help, and for which does it not? | TBD | `axis/productivity` |
 | 4. Employers and governance | How do organisations frame, equip and measure AI use? | TBD | `axis/organisations` |
-| 5. Skills and reluctance | How do respondents learn AI, and what holds them back? | TBD | `axis/skills` |
+| 5. Skills and reluctance | How do respondents learn AI, and what holds them back? | Tao DOUS | `axis/skills` |
 
 ## Data
 
