@@ -24,7 +24,8 @@ so both the app and the tests import it with `from so_ai import ...`.
 | Main dashboard (message for Numeum) | `src/so_ai/dashboard.py`, `app/Home.py` | `INDICATORS`, `indicators_by_zone()`, `gap()`, `avoid_reasons_by_zone()` |
 | Shared filters, captions, chart style | `app/components.py` | `get_survey()`, `sidebar_filters()`, `population_caption()`, `small_group_warning()`, `style()`, `dot_plot()`, `grouped_bars()`, `axis_header()` |
 | Axis 1: Adoption and usage | `src/so_ai/axes/adoption.py`, `app/pages/1_Adoption_and_usage.py`, `tests/test_adoption.py` | `GROUPINGS`, `SCOPES`, `restrict_scope()`, `add_group()`, `experience_band()`, `add_daily_user()`, `clean_tool_count()`, `add_tool_count_band()`, `prepare()`, `summary_by_group()`, `tool_kinds_by_group()`, `frequency_by_group()`, `daily_time_by_group()`, `tool_count_by_group()`, `top_products()`, `products_by_group()`, `gap_pp()` |
-| Axes 2 to 4 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
+| Axes 2 and 4 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
+| Axis 3: Productivity by task (for which tasks AI helps, and for which it does not) | `src/so_ai/axes/productivity.py`, `app/pages/3_Productivity_by_task.py`, `tests/test_productivity.py` | `TASKS`, `MEASURES`, `GROUPINGS`, `POPULATIONS`, `add_groups()`, `restrict_population()`, `rated_any()`, `answers_by_task()`, `positive_share_by_task()`, `task_order()`, `usefulness_vs_satisfaction()`, `gap_by_task()`, `answered_workflow()`, `workflow_now_vs_next()`, `key_figures()` |
 | Axis 5: Skills and reluctance (how respondents learn AI, why some avoid it) | `src/so_ai/axes/skills.py`, `app/pages/5_Skills_and_reluctance.py`, `tests/test_skills.py` | `add_experience_band()`, `learning_by_group()`, `channels_by_group()`, `reasons_among_avoiders()`, `share_by_band()`, `favorable_by_learning()`, `order_by_group()` |
 
 ## Data flow
@@ -86,6 +87,7 @@ Axis-specific filters stay local to their page (widget keys prefixed with the ax
 | Axis | Local keys |
 | --- | --- |
 | 1 Adoption and usage | `adoption_by` (comparison: zone, experience, organisation size or role), `adoption_scope` (geography when not by zone), `adoption_users_only` (tool kinds among AI users only), `adoption_tool_kind` (kind of tool for the frequency chart), `adoption_intensity` (hours per day or tools per week), `adoption_products`, `adoption_top` (coding agents or LLM vendors, number ranked) |
+| 3 Productivity by task | `productivity_population` (zone(s) of residence), `productivity_measure` (usefulness `AIImpact` or satisfaction `AISat`), `productivity_by` (comparison of chart 2: zone, experience band or organisation size band), `productivity_steps` (number of workflow steps in chart 4) |
 | 5 Skills and reluctance | `skills_zones` (zones compared), `skills_bands` (experience bands from `WorkExp`), `skills_levels` (`ICorPM`), `skills_indicator` (indicator of the experience chart) |
 
 ## Axis 1: Adoption and usage (data flow)
@@ -105,6 +107,29 @@ filtered DataFrame (sidebar)
 ```
 
 Each figure's caption gives the total n and the n of every group; groups under 30 respondents trigger a warning.
+
+## Axis 3: Productivity by task (data flow)
+
+```
+filtered DataFrame (sidebar)
+   |  productivity.add_groups()               + ExperienceBand (WorkExp: <5, 5-9, 10-19, 20+ years)
+   |                                          + OrgSizeBand (4 bands, "I don't know" -> missing)
+   |  productivity.restrict_population()      zone(s) chosen in productivity_population
+   v
+   answers_by_task(measure)                -> 100% stacked bars, tasks sorted by task_order()   (AIImpact_1..7 or AISat_1..7)
+   positive_share_by_task(measure, group)  -> dot plot by zone / experience / org size
+   positive_share_by_task(.., "Zone")
+      + gap_by_task(France, EU)            -> bars of the gap in points (always France vs rest of the EU)
+   usefulness_vs_satisfaction()            -> scatter with the diagonal (AIImpact vs AISat)
+   workflow_now_vs_next()                  -> dot plot of the top N steps  (AIWorkCurrentlyUse / ExpectMore / ExpectLess, multi-select)
+   key_figures()                           -> sentences of "What it means for Numeum" (France vs rest of the EU)
+```
+
+Method: missing answers and "Not applicable" (usefulness) are left out of n, so shares read "among the
+respondents who rated the task". Positive = "Useful" or "Very useful" / "Somewhat improved" or
+"Greatly improved". Workflow: n = respondents who answered at least one of the 3 `AIWork*` columns,
+each counted once per step (`answered_workflow()`). Captions give n from `rated_any()` /
+`answered_workflow()` and the n per task or per group; groups under 30 respondents trigger a warning.
 
 ## How to add an axis view (for axis owners)
 
