@@ -23,7 +23,8 @@ so both the app and the tests import it with `from so_ai import ...`.
 | Generic aggregations | `src/so_ai/analysis.py` | `split_multiselect()`, `answer_shares()`, `answer_shares_by_group()`, `share_of()` |
 | Main dashboard (message for Numeum) | `src/so_ai/dashboard.py`, `app/Home.py` | `INDICATORS`, `indicators_by_zone()`, `gap()`, `avoid_reasons_by_zone()` |
 | Shared filters, captions, chart style | `app/components.py` | `get_survey()`, `sidebar_filters()`, `population_caption()`, `small_group_warning()`, `style()`, `dot_plot()`, `grouped_bars()`, `axis_header()` |
-| Axis 1 to 5 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
+| Axis 1: Adoption and usage | `src/so_ai/axes/adoption.py`, `app/pages/1_Adoption_and_usage.py`, `tests/test_adoption.py` | `GROUPINGS`, `SCOPES`, `restrict_scope()`, `add_group()`, `experience_band()`, `add_daily_user()`, `clean_tool_count()`, `add_tool_count_band()`, `prepare()`, `summary_by_group()`, `tool_kinds_by_group()`, `frequency_by_group()`, `daily_time_by_group()`, `tool_count_by_group()`, `top_products()`, `products_by_group()`, `gap_pp()` |
+| Axis 2 to 5 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
 
 ## Data flow
 
@@ -80,6 +81,33 @@ Only UI state is stored in `st.session_state`:
 | `widget_employment`, `widget_code_main`, `widget_age` | the widgets' own keys; Streamlit clears them when a page without the widget is shown, so `sidebar_filters()` restores them from `shared_*` |
 
 Axis-specific filters stay local to their page (widget keys prefixed with the axis name, e.g. `trust_...`).
+
+| Axis 1 key | Content |
+| --- | --- |
+| `adoption_by` | comparison dimension: zone, professional experience, organisation size or role |
+| `adoption_scope` | geography used when the comparison is not by zone (default France) |
+| `adoption_users_only` | kinds of AI tools: share among all respondents who answered, or among AI users only |
+| `adoption_tool_kind` | kind of AI tool whose usage frequency is shown |
+| `adoption_intensity` | hours of the workday with AI, or number of AI tools per week |
+| `adoption_products`, `adoption_top` | coding agents or LLM vendors, and how many products are ranked |
+
+## Axis 1: Adoption and usage (data flow)
+
+```
+filtered DataFrame (sidebar)
+   |  adoption.restrict_scope()          geography, unless the comparison is by zone
+   |  adoption.prepare(df, by)           + Group (zone / experience band / org size band / role)
+   |                                     + DailyUser (from AIFreq_1..4) + ToolCountBand (from AIToolCount, > 50 excluded)
+   v
+   summary_by_group()        -> tiles + dot plot     (UsesAI, DailyUser, AIToolCount)
+   tool_kinds_by_group()     -> grouped bars         (AISelect, multi-select)
+   frequency_by_group()      -> 100% stacked bars    (AIFreq_<i> of the chosen kind of tool)
+   daily_time_by_group()     -> 100% stacked bars    (AIDaily, daily users only)
+   tool_count_by_group()     -> 100% stacked bars    (ToolCountBand)
+   products_by_group()       -> grouped bars         (AICodeAgentHaveWorkedWith or LLMHaveWorkedWith, top N)
+```
+
+Each figure's caption gives the total n and the n of every group; groups under 30 respondents trigger a warning.
 
 ## How to add an axis view (for axis owners)
 
