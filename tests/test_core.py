@@ -7,6 +7,7 @@ import pytest
 
 from so_ai import population as pop
 from so_ai.analysis import answer_shares, answer_shares_by_group, share_of, split_multiselect
+from so_ai.axes import trust
 from so_ai.dashboard import INDICATORS, gap, indicators_by_zone
 from so_ai.data import add_uses_ai, clean
 
@@ -99,6 +100,39 @@ def test_by_group(survey):
     out = answer_shares_by_group(survey, "LearnAI", "Zone", groups=[pop.FRANCE])
     assert set(out["group"]) == {pop.FRANCE}
     assert out.set_index("answer").loc["No", "count"] == 2
+
+
+def test_trust_by_zone_keeps_order_and_answered_denominator():
+    df = pd.DataFrame({
+        "Zone": [pop.FRANCE, pop.FRANCE, pop.EU_EXCL_FR],
+        "AITrust": [
+            "I trust it when I can easily verify the output",
+            "I do not trust it for most work tasks",
+            None,
+        ],
+    })
+
+    out = trust.trust_by_zone(df, zones=[pop.FRANCE])
+
+    assert out["group"].unique().tolist() == [pop.FRANCE]
+    assert out["answer"].tolist() == trust.TRUST_ORDER
+    assert out["n"].unique().tolist() == [2]
+    assert out.set_index("answer").loc[
+        "I trust it when I can easily verify the output", "count"
+    ] == 1
+
+
+def test_verification_by_zone_deduplicates_actions_per_respondent():
+    df = pd.DataFrame({
+        "Zone": [pop.FRANCE, pop.FRANCE, pop.EU_EXCL_FR],
+        "AIWorkNext": ["Run it locally;Use as-is", "Run it locally;Run it locally", None],
+    })
+
+    out = trust.verification_by_zone(df, zones=[pop.FRANCE]).set_index("answer")
+
+    assert out.loc["Run it locally", "count"] == 2
+    assert out.loc["Run it locally", "n"] == 2
+    assert out.loc["Run it locally", "share"] == 1
 
 
 def test_indicators_by_zone_shape_and_gap(survey):
