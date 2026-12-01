@@ -12,7 +12,7 @@ for a sponsor of the French market. Read this file before any change.
 | Sponsor | Numeum (trade association of French digital companies) |
 | Message of the main dashboard | Respondents in France use AI at work less, avoid it more and learned it at work less often than EU peers; concerns, not access, drive it, so employer-led training and responsible-use guidance are the lever. |
 | Axis 1 / owner | Adoption and usage (`axis/adoption`) / TBD |
-| Axis 2 / owner | Trust and verification (`axis/trust`) / TBD |
+| Axis 2 / owner | Trust and verification (`axis/trust`) / Ilan |
 | Axis 3 / owner | Productivity by task (`axis/productivity`) / TBD |
 | Axis 4 / owner | Employers and governance (`axis/organisations`) / TBD |
 | Axis 5 / owner | Skills and reluctance (`axis/skills`) / TBD |
