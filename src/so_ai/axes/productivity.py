@@ -142,6 +142,17 @@ def _rated(df: pd.DataFrame, measure: Measure, task: int) -> pd.Series:
     return answers[~answers.isin(measure.excluded)]
 
 
+def rated_any(df: pd.DataFrame, *measures: str) -> pd.DataFrame:
+    """Respondents who rated at least one task on one of `measures` (for captions: who is behind n)."""
+    mask = pd.Series(False, index=df.index)
+    for measure in measures:
+        m = MEASURES[measure]
+        for task in TASKS:
+            col = df[m.column(task)]
+            mask |= col.notna() & ~col.isin(m.excluded)
+    return df[mask]
+
+
 def answers_by_task(df: pd.DataFrame, measure: str) -> pd.DataFrame:
     """Distribution of the answers for each task.
 
@@ -230,6 +241,11 @@ def gap_by_task(table: pd.DataFrame, a: str, b: str) -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- workflow steps
+def answered_workflow(df: pd.DataFrame) -> pd.DataFrame:
+    """Respondents who answered at least one of the 3 AIWork* columns (the n of the workflow chart)."""
+    return df[df[list(WORKFLOW_COLUMNS.values())].notna().any(axis=1)]
+
+
 def workflow_now_vs_next(df: pd.DataFrame) -> pd.DataFrame:
     """For each of the 19 workflow steps: share using AI today, expecting more, expecting less.
 
@@ -238,8 +254,7 @@ def workflow_now_vs_next(df: pd.DataFrame) -> pd.DataFrame:
     Returns columns: step, now, more, less (counts), n, now_share, more_share, less_share,
     sorted by now_share (highest first). Shares do not sum to 100%.
     """
-    cols = list(WORKFLOW_COLUMNS.values())
-    answered = df[df[cols].notna().any(axis=1)]
+    answered = answered_workflow(df)
     n = len(answered)
     counts = {}
     for key, col in WORKFLOW_COLUMNS.items():
@@ -259,7 +274,7 @@ def key_figures(df: pd.DataFrame, a: str = pop.FRANCE, b: str = pop.EU_EXCL_FR) 
     """Numbers behind the conclusions of the page, computed from the data.
 
     Compares zone `a` (France) with zone `b` (rest of the EU) on usefulness.
-    Returns a dict with: best and worst task in `a` (name, share, n), the largest
+    Returns a dict with: best and worst task in `a` (name, share, n), its 3 best tasks, the largest
     absolute gap a - b across tasks (task, gap_pp), the number of tasks where
     satisfaction is below usefulness in `a`, and the step `a` most expects to use AI more for.
     """
@@ -273,6 +288,7 @@ def key_figures(df: pd.DataFrame, a: str = pop.FRANCE, b: str = pop.EU_EXCL_FR) 
     return {
         "best": in_a.iloc[0].to_dict() if len(in_a) else None,
         "worst": in_a.iloc[-1].to_dict() if len(in_a) else None,
+        "top_tasks": in_a["task"].head(3).tolist(),
         "largest_gap": None if largest is None else {"task": largest["task"], "gap_pp": float(largest["gap_pp"])},
         "sat_below_use": int((uvs["gap_pp"] < 0).sum()),
         "n_tasks_compared": int(len(uvs)),

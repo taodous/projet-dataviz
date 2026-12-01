@@ -69,6 +69,13 @@ def test_answers_by_task_excludes_missing_and_not_applicable(survey):
     assert (review["n"] == 0).all() and review["share"].isna().all()
 
 
+def test_rated_any(survey):
+    # Row 3 (France) rated Design "Not applicable" but rated Communication: kept.
+    assert len(pr.rated_any(survey, "usefulness")) == 6
+    assert len(pr.rated_any(survey, "satisfaction")) == 4
+    assert len(pr.answered_workflow(survey)) == 4
+
+
 def test_positive_share_overall_and_by_group(survey):
     overall = pr.positive_share_by_task(survey, "usefulness").set_index("task")
     assert overall.loc[DESIGN, "n"] == 4 and overall.loc[DESIGN, "positive"] == 3
@@ -125,6 +132,7 @@ def test_workflow_counts_a_respondent_once_per_step():
 def test_key_figures(survey):
     k = pr.key_figures(survey)
     assert k["best"]["task"] == DESIGN and k["worst"]["task"] == COMM
+    assert k["top_tasks"] == [DESIGN, COMM]                            # only 2 tasks rated in France
     assert k["largest_gap"]["task"] == DESIGN
     assert k["n_tasks_compared"] == 2 and k["sat_below_use"] == 1      # Design below, Communication equal
     assert k["top_expect_more"]["step"] == SECU
