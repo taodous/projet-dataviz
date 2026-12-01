@@ -23,7 +23,8 @@ so both the app and the tests import it with `from so_ai import ...`.
 | Generic aggregations | `src/so_ai/analysis.py` | `split_multiselect()`, `answer_shares()`, `answer_shares_by_group()`, `share_of()` |
 | Main dashboard (message for Numeum) | `src/so_ai/dashboard.py`, `app/Home.py` | `INDICATORS`, `indicators_by_zone()`, `gap()`, `avoid_reasons_by_zone()` |
 | Shared filters, captions, chart style | `app/components.py` | `get_survey()`, `sidebar_filters()`, `population_caption()`, `small_group_warning()`, `style()`, `dot_plot()`, `grouped_bars()`, `axis_header()` |
-| Axis 1 to 5 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
+| Axes 1 to 4 | `src/so_ai/axes/<axis>.py`, `app/pages/<n>_<axis>.py` | written by each axis owner on `axis/<name>` |
+| Axis 5: Skills and reluctance (how respondents learn AI, why some avoid it) | `src/so_ai/axes/skills.py`, `app/pages/5_Skills_and_reluctance.py`, `tests/test_skills.py` | `add_experience_band()`, `learning_by_group()`, `channels_by_group()`, `reasons_among_avoiders()`, `share_by_band()`, `favorable_by_learning()`, `order_by_group()` |
 
 ## Data flow
 
@@ -80,6 +81,10 @@ Only UI state is stored in `st.session_state`:
 | `widget_employment`, `widget_code_main`, `widget_age` | the widgets' own keys; Streamlit clears them when a page without the widget is shown, so `sidebar_filters()` restores them from `shared_*` |
 
 Axis-specific filters stay local to their page (widget keys prefixed with the axis name, e.g. `trust_...`).
+
+| Axis | Local keys |
+| --- | --- |
+| 5 Skills and reluctance | `skills_zones` (zones compared), `skills_bands` (experience bands from `WorkExp`), `skills_levels` (`ICorPM`), `skills_indicator` (indicator of the experience chart) |
 
 ## How to add an axis view (for axis owners)
 
